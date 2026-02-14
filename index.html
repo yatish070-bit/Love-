@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For Mansi ❤️</title>
+
+<style>
+body{
+margin:0;
+font-family:Poppins, sans-serif;
+background:linear-gradient(135deg,#ff6a88,#ff99ac);
+color:white;
+text-align:center;
+overflow:hidden;
+}
+
+/* Screens */
+.screen{
+display:none;
+height:100vh;
+justify-content:center;
+align-items:center;
+flex-direction:column;
+padding:20px;
+}
+.active{
+display:flex;
+animation:fadeIn 1.2s ease;
+}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+
+input{
+padding:12px;
+border:none;
+border-radius:30px;
+font-size:18px;
+text-align:center;
+}
+
+button{
+margin-top:15px;
+padding:10px 25px;
+border:none;
+border-radius:30px;
+background:white;
+color:#ff1e56;
+font-weight:bold;
+cursor:pointer;
+transition:0.3s;
+}
+button:hover{transform:scale(1.1);}
+
+/* Puzzle */
+.puzzle-container{
+width:300px;
+height:300px;
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:3px;
+}
+.piece{
+width:100px;
+height:100px;
+background-size:300px 300px;
+border-radius:8px;
+cursor:pointer;
+}
+
+/* Romantic Overlay */
+#romanticOverlay{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.8);
+display:none;
+justify-content:center;
+align-items:center;
+padding:20px;
+}
+#romanticBox{
+background:rgba(255,255,255,0.12);
+backdrop-filter:blur(20px);
+padding:25px;
+border-radius:20px;
+max-width:450px;
+animation:zoomIn 0.8s ease;
+}
+@keyframes zoomIn{from{transform:scale(0);}to{transform:scale(1);}}
+
+/* Slideshow */
+#slideshow img{
+width:85%;
+max-width:400px;
+border-radius:20px;
+box-shadow:0 0 25px rgba(255,255,255,0.6);
+transition:opacity 2s ease, transform 6s ease;
+}
+
+/* FINAL MESSAGE */
+#finalMessage{
+position:absolute;
+bottom:15%;
+left:50%;
+transform:translateX(-50%) translateY(40px);
+font-size:30px;
+font-weight:bold;
+color:#ff003c;
+text-shadow:
+0 0 10px #ff4d6d,
+0 0 20px #ff4d6d,
+0 0 40px #ff003c;
+opacity:0;
+}
+
+/* Floating Hearts */
+.heart{
+position:absolute;
+animation:float 6s linear infinite;
+}
+@keyframes float{
+0%{transform:translateY(100vh);}
+100%{transform:translateY(-10vh);}
+}
+</style>
+</head>
+
+<body>
+
+<audio id="bgMusic" preload="auto">
+<source src="https://files.catbox.moe/ssdekm.mp3" type="audio/mpeg">
+</audio>
+
+<!-- PASSWORD -->
+<div id="passwordScreen" class="screen active">
+<h2>Enter Password ❤️</h2>
+<input type="password" id="passwordInput">
+<p style="font-size:14px;opacity:0.8;">Hint: My first Yes</p>
+<button onclick="checkPassword()">Enter</button>
+<p id="errorMsg"></p>
+</div>
+
+<!-- PUZZLE -->
+<div id="puzzleScreen" class="screen">
+<h2>Solve Our Memory Puzzle 💕</h2>
+<div class="puzzle-container" id="puzzle"></div>
+</div>
+
+<!-- ROMANTIC MESSAGE -->
+<div id="romanticOverlay">
+<div id="romanticBox">
+<p style="line-height:1.6;">
+Thank you Mansi for choosing me ... socha nhi tha yha tak ker Lenge per ker liya❣️  
+I know you have very basic expectations from me per vhi h na meri life m sab simple nhi hota ...  
+Tu such m bhot shi ladki h I am glad and proud of you ki tu meri girlfriend h....  
+I wish you everything jo m tujhe de skta hu ...  
+Sorry ajj tak jab bhi meri vjh se tu royi h...  
+Love you 😘 😘 😘 and happy valentine's day baby ❣️😘 First and special with you
+</p>
+<button onclick="startSlideshow()">Touch to turn it 💞</button>
+</div>
+</div>
+
+<!-- SLIDESHOW -->
+<div id="slideshow" class="screen">
+<img id="slideImage">
+<div id="finalMessage">
+I Love You Mansi 😘❣️❣️  
+<br>Happy Valentine's Day our first and special....
+</div>
+</div>
+
+<script>
+
+let correctPassword="2606";
+let bgMusic=document.getElementById("bgMusic");
+
+function checkPassword(){
+let input=document.getElementById("passwordInput").value;
+if(input===correctPassword){
+
+bgMusic.currentTime = 20;   // 🎵 Song beech se start
+bgMusic.play();
+
+switchScreen("passwordScreen","puzzleScreen");
+createPuzzle();
+
+}else{
+document.getElementById("errorMsg").innerText="Galat password suar dobara daal 🐷";
+}
+}
+
+function switchScreen(hide,show){
+document.getElementById(hide).classList.remove("active");
+document.getElementById(show).classList.add("active");
+}
+
+/* PUZZLE */
+function createPuzzle(){
+let container=document.getElementById("puzzle");
+container.innerHTML="";
+let image="https://img.sanishtech.com/u/9b0c8fa18195a19dfde6b780e05fb24c.jpg";
+
+let order=[0,1,2,3,4,5,6,7,8];
+order.sort(()=>Math.random()-0.5);
+
+order.forEach((pos)=>{
+let div=document.createElement("div");
+div.className="piece";
+div.style.backgroundImage=`url(${image})`;
+div.style.backgroundPosition=`-${(pos%3)*100}px -${Math.floor(pos/3)*100}px`;
+div.dataset.correct=pos;
+container.appendChild(div);
+});
+
+let selected=null;
+
+container.onclick=function(e){
+if(!e.target.classList.contains("piece"))return;
+
+if(!selected){
+selected=e.target;
+selected.style.opacity="0.5";
+}else{
+let tempPos=selected.style.backgroundPosition;
+let tempCorrect=selected.dataset.correct;
+
+selected.style.backgroundPosition=e.target.style.backgroundPosition;
+selected.dataset.correct=e.target.dataset.correct;
+
+e.target.style.backgroundPosition=tempPos;
+e.target.dataset.correct=tempCorrect;
+
+selected.style.opacity="1";
+selected=null;
+checkWin();
+}
+}
+}
+
+function checkWin(){
+let pieces=document.querySelectorAll(".piece");
+let win=true;
+pieces.forEach((p,i)=>{
+if(parseInt(p.dataset.correct)!==i) win=false;
+});
+if(win){
+setTimeout(()=>{
+document.getElementById("romanticOverlay").style.display="flex";
+},800);
+}
+}
+
+/* SLIDESHOW */
+let slides=[
+"https://img.sanishtech.com/u/bb0ed1bd583a2f8dc8a8b69a0bd75a24.jpg",
+"https://img.sanishtech.com/u/7ada9e2634186814a54a5dbd8cf9b612.jpg",
+"https://img.sanishtech.com/u/bb2d7cf991d4b5cf91fcae05ed48dcd4.jpg",
+"https://img.sanishtech.com/u/a4e7124d17a316f8b3edb68a4015a982.jpg",
+"https://img.sanishtech.com/u/994b3c537d3db53e5b3e037076ee5a73.jpg",
+"https://img.sanishtech.com/u/46ce3e4ed2a4c841071d3a64b5d5f607.jpg",
+"https://img.sanishtech.com/u/c80c4219e65d38903804ab563062fc9b.jpg",
+"https://img.sanishtech.com/u/79d3fe5634db2d51460e9ef0fea7365e.jpg",
+"https://img.sanishtech.com/u/d834b75522ffb00f6765c469607cae40.jpg"
+];
+
+let current=0;
+
+function startSlideshow(){
+document.getElementById("romanticOverlay").style.display="none";
+switchScreen("puzzleScreen","slideshow");
+showSlide();
+}
+
+function showSlide(){
+let img=document.getElementById("slideImage");
+img.style.opacity=0;
+
+setTimeout(()=>{
+img.src=slides[current];
+img.style.opacity=1;
+img.style.transform="scale(1.05)";
+},1000);
+
+if(current<slides.length-1){
+current++;
+setTimeout(showSlide,7000);
+}else{
+setTimeout(()=>{
+let final=document.getElementById("finalMessage");
+final.style.opacity=1;
+final.style.transform="translateX(-50%) translateY(0)";
+},6000);
+}
+}
+
+/* Floating hearts */
+setInterval(()=>{
+let heart=document.createElement("div");
+heart.className="heart";
+heart.innerHTML="❤️";
+heart.style.left=Math.random()*100+"vw";
+heart.style.fontSize=(Math.random()*20+15)+"px";
+document.body.appendChild(heart);
+setTimeout(()=>heart.remove(),6000);
+},700);
+
+</script>
+
+</body>
+</html>
